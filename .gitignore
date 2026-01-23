@@ -67,6 +67,8 @@ logs.txt
 test-ck
 __pycache__
 data/
+.claude/
+.opencode/
 
 # CK meta commands
 prompt.md

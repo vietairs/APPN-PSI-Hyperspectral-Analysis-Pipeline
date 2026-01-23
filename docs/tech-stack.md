@@ -84,10 +84,12 @@ hsi-cli info --file data.hdr
 **Module Structure:**
 ```
 src/
-├── cli.py          # Typer commands
-├── hsi_reader.py   # SPy wrapper
-├── plotter.py      # Matplotlib plots
-└── utils.py        # Validation, errors
+├── cli.py              # Typer commands
+├── reader.py           # SPy wrapper (BIL/HDR parsing)
+├── plotter.py          # Matplotlib spectral plots
+├── band_exporter.py    # Band image export with grid overlay
+├── calibration.py      # Calibration frame handling
+└── utils.py            # Validation, errors
 ```
 
 ---

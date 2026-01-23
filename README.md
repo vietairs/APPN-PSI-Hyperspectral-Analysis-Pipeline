@@ -6,6 +6,7 @@ Python CLI tool for analyzing hyperspectral BIL/HDR images from PSI PlantScreen 
 
 - **BIL/HDR Reader**: Parse PSI custom hyperspectral format (12-bit, 480 bands)
 - **Spectral Extraction**: Extract spectral signatures at pixel coordinates
+- **Band Export**: Export single bands as greyscale images with grid overlay
 - **Batch Processing**: Process multiple pixels from CSV file
 - **Optional Calibration**: Apply white reference calibration
 - **Plotting**: Generate publication-quality spectral plots (PNG, SVG, PDF)
@@ -89,6 +90,41 @@ Output:
 │ Bit Depth            │ 12                          │
 └──────────────────────┴─────────────────────────────┘
 ```
+
+### Export Single Band Image
+
+Export a hyperspectral band as a greyscale PNG with automatic grid overlay:
+
+**By band index:**
+```bash
+hsi band --file data/sample.hdr --index 100 --output band_100.png
+```
+
+**By wavelength (finds closest match):**
+```bash
+hsi band --file data/sample.hdr --wavelength 550 --output band_550nm.png
+```
+
+**With custom grid settings:**
+```bash
+hsi band --file data/sample.hdr --index 100 \
+  --grid-spacing 50 --grid-color cyan --grid-alpha 0.8 \
+  --output band_custom_grid.png
+```
+
+**With calibration:**
+```bash
+hsi band --file data/sample.hdr --index 100 --calibrate --output band_calibrated.png
+```
+
+**Grid Customization Options:**
+- `--grid/--no-grid`: Toggle coordinate grid overlay (default: on)
+- `--grid-spacing INT`: Grid line spacing in pixels (auto-detected if not specified)
+- `--grid-color {auto|cyan|yellow|white|black}`: Grid color (default: auto-detects based on image brightness)
+- `--grid-alpha 0.0-1.0`: Grid transparency (default: 0.7)
+- `--normalize {percentile|minmax|none}`: Intensity normalization method (default: percentile)
+- `--colorbar/--no-colorbar`: Toggle intensity colorbar (default: on)
+- `--dpi INT`: Output resolution in DPI (default: 150)
 
 ### Extract Spectral Signature (Single Pixel)
 
@@ -178,6 +214,7 @@ Use as a library in your Python code:
 
 ```python
 from hsi_cli import HSIReader, plot_spectrum
+from hsi_cli.band_exporter import BandExporter
 
 # Open hyperspectral image
 reader = HSIReader('data/sample.hdr')
@@ -196,6 +233,11 @@ plot_spectrum(spectrum, 'output.png')
 # Batch extraction
 coords = [(100, 100), (200, 200), (300, 300)]
 spectra = reader.get_spectra_batch(coords)
+
+# Export single band as image
+band_data, wavelength, calibrated = reader.get_band(band_index=100)
+exporter = BandExporter(band_data, wavelength, band_index=100)
+exporter.export('band_100.png', grid=True, grid_spacing=50, grid_color='auto')
 ```
 
 ## Project Structure
@@ -203,18 +245,20 @@ spectra = reader.get_spectra_batch(coords)
 ```
 PSI_pipline/
 ├── src/hsi_cli/
-│   ├── __init__.py       # Package exports
-│   ├── cli.py            # CLI commands (Typer)
-│   ├── reader.py         # BIL/HDR parser
-│   ├── calibration.py    # Calibration support
-│   ├── plotter.py        # Matplotlib plotting
-│   └── utils.py          # Validation utilities
+│   ├── __init__.py          # Package exports
+│   ├── cli.py               # CLI commands (Typer)
+│   ├── reader.py            # BIL/HDR parser
+│   ├── calibration.py       # Calibration support
+│   ├── plotter.py           # Matplotlib plotting
+│   ├── band_exporter.py     # Band image export with grid overlay
+│   └── utils.py             # Validation utilities
 ├── tests/
 │   ├── test_reader.py
 │   ├── test_calibration.py
-│   └── test_plotter.py
-├── data/                 # Sample hyperspectral images
-├── pyproject.toml        # Project configuration
+│   ├── test_plotter.py
+│   └── test_band_exporter.py
+├── data/                    # Sample hyperspectral images
+├── pyproject.toml           # Project configuration
 └── README.md
 ```
 

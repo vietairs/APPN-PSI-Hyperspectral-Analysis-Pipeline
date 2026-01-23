@@ -207,6 +207,85 @@ class HSIReader:
         """
         return [self.get_spectrum(x, y) for x, y in coords]
 
+    def get_band(
+        self,
+        band_index: int | None = None,
+        wavelength: float | None = None,
+        calibrate: bool = False,
+        calibrator: 'Calibrator | None' = None
+    ) -> tuple[np.ndarray, float, bool]:
+        """
+        Extract 2D spatial image for a single spectral band.
+
+        Args:
+            band_index: Band index (0-indexed). Mutually exclusive with wavelength.
+            wavelength: Target wavelength in nm (finds closest match). Mutually exclusive with band_index.
+            calibrate: Whether to apply calibration
+            calibrator: Optional calibrator instance (auto-detected if None)
+
+        Returns:
+            Tuple of (band_data, actual_wavelength, calibrated)
+            - band_data: 2D numpy array with shape (rows, cols)
+            - actual_wavelength: Wavelength of the extracted band
+            - calibrated: Whether calibration was applied
+
+        Raises:
+            ValueError: If neither or both band_index and wavelength are provided
+            HSIError: If band index out of bounds
+        """
+        rows, cols, bands = self.shape
+
+        # Validate exactly one parameter provided
+        if (band_index is None) == (wavelength is None):
+            raise ValueError(
+                "Must specify exactly one of 'band_index' or 'wavelength'"
+            )
+
+        # Resolve wavelength to band index if needed
+        if wavelength is not None:
+            # Find closest wavelength
+            wavelengths_array = np.array(self.wavelengths)
+            idx = np.argmin(np.abs(wavelengths_array - wavelength))
+            band_index = int(idx)
+
+        # Validate band index bounds
+        if not (0 <= band_index < bands):
+            raise HSIError(
+                f"Band index {band_index} out of bounds. "
+                f"Valid range: 0-{bands-1}"
+            )
+
+        # Extract band data (all spatial pixels at this band)
+        # img shape is (rows, cols, bands)
+        band_data = np.array(self.img[:, :, band_index])
+
+        actual_wavelength = self.wavelengths[band_index]
+        calibrated = False
+
+        # Apply calibration if requested
+        if calibrate:
+            if calibrator is None:
+                # Import here to avoid circular dependency
+                from .calibration import Calibrator
+                calibrator = Calibrator.from_data_file(self.hdr_path)
+
+            if calibrator and calibrator.is_available:
+                # Calibrate entire band
+                calib_band = np.array(calibrator.calib_img[:, :, band_index])
+                # Avoid division by zero
+                with np.errstate(divide='ignore', invalid='ignore'):
+                    band_data = band_data.astype(np.float64) / calib_band
+                    band_data = np.where(np.isfinite(band_data), band_data, 0)
+                calibrated = True
+            else:
+                import warnings
+                warnings.warn(
+                    "Calibration requested but no calibration file found. "
+                    f"Expected: {self.hdr_path.stem}_calibFrame.hdr"
+                )
+
+        return band_data, actual_wavelength, calibrated
+
     def __repr__(self) -> str:
         """String representation of reader."""
         rows, cols, bands = self.shape
