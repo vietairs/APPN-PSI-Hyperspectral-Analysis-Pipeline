@@ -1,6 +1,9 @@
 # Codebase Summary: PSI PlantScreen XY Analysis CLI
 
 **Last Updated:** 2026-01-23 | **Version:** 1.0.0 | **Focus:** Hyperspectral Image Analysis
+**By:** Harvey Nguyen
+**Year:** 2026
+**Organization:** Australia Plant Phenomics Network - La Trobe University Node
 
 ---
 

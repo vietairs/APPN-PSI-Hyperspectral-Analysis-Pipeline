@@ -93,3 +93,5 @@ checkpoint-*
 *.checkpoint
 prompt.md
 ck.md
+.repomixignore
+uv.lock

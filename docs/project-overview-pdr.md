@@ -4,7 +4,8 @@
 **Version:** 1.0.0
 **Created:** 2026-01-23
 **Status:** Released
-**Team:** Technical Documentation
+**By:** Harvey Nguyen
+**Organization:** Australia Plant Phenomics Network - La Trobe University Node
 
 ---
 

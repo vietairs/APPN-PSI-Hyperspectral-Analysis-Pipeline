@@ -37,6 +37,7 @@ hsi --help
 # Should show:
 # Usage: hsi [OPTIONS] COMMAND [ARGS]...
 # Commands:
+#   band       Export single spectral band as greyscale image
 #   info       Display HSI file information
 #   spectrum   Extract and plot spectral signature
 ```
@@ -60,7 +61,33 @@ open my_spectrum.png  # macOS
 xdg-open my_spectrum.png  # Linux
 ```
 
-## 4. Batch Processing Example
+## 4. Export Band Image (New!)
+
+Export a single spectral band as a greyscale image with coordinate grid:
+
+```bash
+# Export by band index (with auto-grid overlay)
+hsi band \
+  --file data/2024-02-15--07-14-52_round-0_cam-2_tray-B10.hdr \
+  --index 100 \
+  --output band_100.png
+
+# Export by wavelength (finds closest match)
+hsi band \
+  --file data/2024-02-15--07-14-52_round-0_cam-2_tray-B10.hdr \
+  --wavelength 550 \
+  --output green_band.png
+
+# View the output
+open band_100.png  # Shows greyscale image with coordinate grid
+```
+
+**Grid helps you select pixels for spectral analysis:**
+1. Export band image with grid
+2. Visually identify interesting pixels (e.g., x=250, y=180)
+3. Extract spectrum at those coordinates with `hsi spectrum`
+
+## 5. Batch Processing Example
 
 Create a CSV file with coordinates:
 
@@ -82,11 +109,11 @@ hsi spectrum \
   --output batch_spectra.png
 ```
 
-## 5. Python API Example
+## 6. Python API Example
 
 ```python
 # Create a Python script: analyze.py
-from hsi_cli import HSIReader, plot_spectra
+from hsi_cli import HSIReader, plot_spectra, BandExporter
 
 # Open image
 reader = HSIReader('data/2024-02-15--07-14-52_round-0_cam-2_tray-B10.hdr')
@@ -95,13 +122,19 @@ reader = HSIReader('data/2024-02-15--07-14-52_round-0_cam-2_tray-B10.hdr')
 print(f"Image shape: {reader.shape}")
 print(f"Wavelength range: {reader.wavelengths[0]:.1f} - {reader.wavelengths[-1]:.1f} nm")
 
-# Extract spectra
+# Export band image
+band_data, wavelength, calibrated = reader.get_band(band_index=100)
+exporter = BandExporter(band_data, wavelength, band_index=100)
+exporter.export('band_100.png', grid=True, grid_spacing=50)
+print(f"Exported band at {wavelength:.2f}nm")
+
+# Extract spectra at specific coordinates
 coords = [(100, 100), (250, 200), (400, 300)]
 spectra = reader.get_spectra_batch(coords)
 
-# Plot
+# Plot spectral signatures
 plot_spectra(spectra, 'analysis_output.png')
-print("Done! Check analysis_output.png")
+print("Done! Check analysis_output.png and band_100.png")
 ```
 
 Run it:
@@ -145,10 +178,31 @@ hsi info --file data.hdr
 
 ## Common Commands Reference
 
+### File Information
 ```bash
-# File info
 hsi info --file <HDR_FILE>
+```
 
+### Band Export (Greyscale Image with Grid)
+```bash
+# By band index
+hsi band --file <HDR_FILE> --index <BAND_INDEX> --output <OUTPUT.png>
+
+# By wavelength
+hsi band --file <HDR_FILE> --wavelength <WAVELENGTH_NM> --output <OUTPUT.png>
+
+# With custom grid
+hsi band --file <HDR_FILE> --index <BAND_INDEX> --grid-spacing 25 --grid-color cyan --output <OUTPUT.png>
+
+# Without grid
+hsi band --file <HDR_FILE> --index <BAND_INDEX> --no-grid --output <OUTPUT.png>
+
+# With calibration
+hsi band --file <HDR_FILE> --index <BAND_INDEX> --calibrate --output <OUTPUT.png>
+```
+
+### Spectral Extraction
+```bash
 # Single pixel
 hsi spectrum --file <HDR_FILE> --x <X> --y <Y> --output <OUTPUT.png>
 

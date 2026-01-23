@@ -1,6 +1,9 @@
 # System Architecture: PSI PlantScreen XY Analysis CLI
 
 **Last Updated:** 2026-01-23 | **Version:** 1.0.0
+**By:** Harvey Nguyen
+**Year:** 2026
+**Organization:** Australia Plant Phenomics Network - La Trobe University Node
 
 ---
 

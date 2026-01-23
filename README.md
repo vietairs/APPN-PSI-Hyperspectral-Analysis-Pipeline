@@ -126,6 +126,31 @@ hsi band --file data/sample.hdr --index 100 --calibrate --output band_calibrated
 - `--colorbar/--no-colorbar`: Toggle intensity colorbar (default: on)
 - `--dpi INT`: Output resolution in DPI (default: 150)
 
+**Workflow: Visual Pixel Selection**
+
+The grid overlay helps you identify pixel coordinates for spectral analysis:
+
+```bash
+# Step 1: Export band image with grid to visualize spatial patterns
+hsi band --file data/plant_scan.hdr --wavelength 680 --output red_edge.png
+
+# Step 2: Open image and visually identify interesting regions
+# Example: See healthy leaf at (x=320, y=180) and stressed leaf at (x=450, y=220)
+
+# Step 3: Extract spectra at identified coordinates
+cat > selected_pixels.csv << EOF
+x,y
+320,180
+450,220
+100,100
+EOF
+
+# Step 4: Plot spectral signatures for comparison
+hsi spectrum --file data/plant_scan.hdr --coords selected_pixels.csv --output comparison.png
+```
+
+This workflow enables visual exploration followed by targeted spectral analysis.
+
 ### Extract Spectral Signature (Single Pixel)
 
 ```bash

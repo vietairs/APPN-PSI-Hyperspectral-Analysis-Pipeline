@@ -1,6 +1,8 @@
 # Tech Stack: Hyperspectral Image Analysis CLI
 
 **Created:** 2026-01-23 | **Project:** PSI PlantScreen XY Analysis Tool
+**By:** Harvey Nguyen
+**Organization:** Australia Plant Phenomics Network - La Trobe University Node
 
 ---
 

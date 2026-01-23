@@ -1,6 +1,9 @@
 # Code Standards: PSI PlantScreen XY Analysis CLI
 
 **Last Updated:** 2026-01-23 | **Python Version:** 3.10+ | **Framework:** Typer + Spectral Python
+**By:** Harvey Nguyen
+**Year:** 2026
+**Organization:** Australia Plant Phenomics Network - La Trobe University Node
 
 ---
 
