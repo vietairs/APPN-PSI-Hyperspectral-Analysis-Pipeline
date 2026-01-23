@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+htmlcov/
+.coverage
+.coverage.*
+*.cover
+.pytest_cache/
 
 # next.js
 /.next/
@@ -57,23 +62,34 @@ build
 GoogleService-Info.plist
 
 repomix-output.xml
+repomix-output.*
+repomix.config.json
 .serena/cache
-plans/**/*
-!plans/templates/*
+plans/
 screenshots/*
 docs/screenshots/*
 docs/research/*
 logs.txt
-test-ck
 __pycache__
 data/
+AGENTS.md
+CLAUDE.md
+release-manifest.json
+
+# Claude Code files and directories
 .claude/
 .opencode/
-
-# CK meta commands
-prompt.md
-ck.md
-
-# Gemini CLI settings (symlink to .claude/.mcp.json)
 .gemini/settings.json
 .claude/settings.bak.json
+claude-*.log
+
+# CK (Checkpoint) files
+test-ck
+*.ck
+*-ck
+*-ck-*
+ck-*
+checkpoint-*
+*.checkpoint
+prompt.md
+ck.md
