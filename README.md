@@ -121,6 +121,41 @@ Apply white reference calibration (requires `_calibFrame.hdr` file):
 hsi spectrum --file data/sample.hdr --x 250 --y 200 --calibrate --output calibrated.png
 ```
 
+### Calibration File Detection
+
+The CLI automatically detects calibration files using a fallback strategy:
+
+**Tier 1: Exact Match (Preferred)**
+```bash
+# Data file:   20240215_sample.hdr
+# Calibration: 20240215_sample_calibFrame.hdr  ✓ Exact match
+```
+
+**Tier 2: Date Prefix Match (Fallback)**
+```bash
+# Data file:   20240215_sample.hdr
+# Calibration: 2024-02-15--07-01-20_round-0_cam-2_calibFrame.hdr  ✓ Date match
+```
+
+When multiple calibration files match the same date, the alphabetically first file is used. A warning message shows which file was selected.
+
+**Manual Override**
+
+Specify exact calibration file when auto-detection is insufficient:
+
+```bash
+hsi spectrum --file data.hdr \
+  --calib-file path/to/specific_calibFrame.hdr \
+  --x 250 --y 200 \
+  --output calibrated.png
+```
+
+Use manual override when:
+- Multiple calibration files exist for the same date
+- Calibration file has non-standard naming
+- Calibration file is in a different directory
+- Testing with specific calibration data
+
 ### Advanced Options
 
 ```bash
@@ -129,6 +164,12 @@ hsi spectrum --file data/sample.hdr --x 250 --y 200 --output plot.svg
 
 # Custom DPI for PNG
 hsi spectrum --file data/sample.hdr --x 250 --y 200 --output high_res.png --dpi 600
+
+# Specify exact calibration file (bypass auto-detection)
+hsi spectrum --file data/sample.hdr \
+  --calib-file data/custom_calibration.hdr \
+  --x 250 --y 200 \
+  --output calibrated.png
 ```
 
 ## Python API
@@ -184,6 +225,10 @@ PSI PlantScreen XY uses a custom BIL (Band Interleaved by Line) format:
 - **HDR file**: Plain text header with metadata
 - **BIL file**: Binary data (12-bit values in uint16)
 - **Calibration frame**: Optional `*_calibFrame.hdr/.bil` files
+  - Naming patterns:
+    - Exact: `{data_stem}_calibFrame.hdr` (e.g., `20240215_sample_calibFrame.hdr`)
+    - Date prefix: `{YYYY-MM-DD}*_calibFrame.hdr` (e.g., `2024-02-15--07-01-20_calibFrame.hdr`)
+  - Auto-detected or manually specified via `--calib-file`
 
 Example HDR structure:
 ```
@@ -226,7 +271,34 @@ ruff check src/
 
 ### "Calibration file not found"
 
-If you see this warning, it means no `_calibFrame.hdr` file exists alongside your data file. Calibration is optional - the tool will work without it.
+**Cause:** No matching calibration file found using auto-detection.
+
+**Solution:**
+1. Check calibration file naming:
+   - Exact match: `{data_stem}_calibFrame.hdr`
+   - Date prefix: `{YYYY-MM-DD}*_calibFrame.hdr` (where date matches `YYYYMMDD` in data file)
+
+2. Verify calibration file is in same directory as data file
+
+3. Use manual override if calibration file has non-standard name:
+   ```bash
+   hsi spectrum --file data.hdr --calib-file custom_calib.hdr --x 100 --y 100 --calibrate
+   ```
+
+**Example:**
+```bash
+# Check what calibration files exist
+ls -la data/*_calibFrame.hdr
+
+# Data file: 20240215_sample.hdr
+# Expected exact: 20240215_sample_calibFrame.hdr
+# Expected prefix: 2024-02-15*_calibFrame.hdr
+
+# If neither exists, use manual override
+hsi spectrum --file data/20240215_sample.hdr \
+  --calib-file data/2024-02-14--10-00-00_calibFrame.hdr \
+  --x 100 --y 100 --calibrate
+```
 
 ### "Coordinates out of bounds"
 

@@ -110,6 +110,39 @@ Run it:
 python analyze.py
 ```
 
+## Calibration
+
+### Auto-Detection (Recommended)
+
+Calibration files are automatically detected using two strategies:
+
+1. **Exact match**: `{data_file_stem}_calibFrame.hdr`
+2. **Date prefix**: Converts `YYYYMMDD` → `YYYY-MM-DD`, matches `{YYYY-MM-DD}*_calibFrame.hdr`
+
+```bash
+# Auto-detect calibration
+hsi spectrum --file 20240215_sample.hdr --x 100 --y 100 --calibrate --output plot.png
+```
+
+### Manual Override
+
+Specify calibration file explicitly:
+
+```bash
+hsi spectrum --file data.hdr \
+  --calib-file custom_calib.hdr \
+  --x 100 --y 100 \
+  --calibrate \
+  --output plot.png
+```
+
+### Check Calibration Status
+
+```bash
+hsi info --file data.hdr
+# Shows: Calibration File | Available / Not found
+```
+
 ## Common Commands Reference
 
 ```bash
@@ -124,6 +157,9 @@ hsi spectrum --file <HDR_FILE> --coords <CSV_FILE> --output <OUTPUT.png>
 
 # With calibration (if _calibFrame.hdr exists)
 hsi spectrum --file <HDR_FILE> --x <X> --y <Y> --calibrate --output <OUTPUT.png>
+
+# With manual calibration file
+hsi spectrum --file <HDR_FILE> --calib-file <CALIB_HDR> --x <X> --y <Y> --calibrate --output <OUTPUT.png>
 
 # High-resolution output
 hsi spectrum --file <HDR_FILE> --x <X> --y <Y> --output plot.png --dpi 600
