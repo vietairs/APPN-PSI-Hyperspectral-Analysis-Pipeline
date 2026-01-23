@@ -16,24 +16,56 @@ Python CLI tool for analyzing hyperspectral BIL/HDR images from PSI PlantScreen 
 ### Prerequisites
 
 - Python 3.10+
-- UV package manager ([installation guide](https://github.com/astral-sh/uv))
+- UV package manager (recommended, [installation guide](https://github.com/astral-sh/uv))
+  - Or use standard pip (slower but works everywhere)
 
-### Setup
+### Quick Setup (Automated Script)
 
 ```bash
 # Clone/navigate to project directory
 cd PSI_pipline
 
-# Create virtual environment with UV
-uv venv
+# Run setup script (auto-detects UV or falls back to pip)
+./setup_env.sh
 
 # Activate virtual environment
 source .venv/bin/activate  # macOS/Linux
 # or
 .venv\Scripts\activate     # Windows
+```
 
-# Install project with dependencies
+### Manual Setup
+
+**Option 1: Using UV (Recommended - 10-100x faster)**
+
+```bash
+# Create virtual environment
+uv venv
+
+# Activate virtual environment
+source .venv/bin/activate  # macOS/Linux
+
+# Install dependencies
 uv pip install -e ".[dev]"
+```
+
+**Option 2: Using Standard Pip**
+
+```bash
+# Create virtual environment
+python3 -m venv .venv
+
+# Activate virtual environment
+source .venv/bin/activate  # macOS/Linux
+
+# Upgrade pip
+pip install --upgrade pip
+
+# Install dependencies
+pip install -r requirements-dev.txt
+
+# Install project in editable mode
+pip install -e .
 ```
 
 ## Usage

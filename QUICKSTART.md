@@ -4,20 +4,28 @@ Get started with the Hyperspectral Image Analysis CLI in 5 minutes.
 
 ## 1. Setup (One-time)
 
+**Option A: Automated (Recommended)**
+
 ```bash
-# Make sure UV is installed
-uv --version
+./setup_env.sh
+source .venv/bin/activate
+```
 
-# Create virtual environment
+**Option B: Manual with UV (Fast)**
+
+```bash
 uv venv
-
-# Activate it
-source .venv/bin/activate  # macOS/Linux
-# or
-.venv\Scripts\activate     # Windows
-
-# Install dependencies
+source .venv/bin/activate
 uv pip install -e ".[dev]"
+```
+
+**Option C: Manual with Pip (Standard)**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+pip install -e .
 ```
 
 ## 2. Verify Installation

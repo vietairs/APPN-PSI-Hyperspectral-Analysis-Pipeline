@@ -1,0 +1,8 @@
+# Core dependencies for hyperspectral image analysis CLI
+# Install with: pip install -r requirements.txt
+
+spectral>=0.24
+typer>=0.9
+matplotlib>=3.8
+numpy>=1.26
+rich>=14.0
