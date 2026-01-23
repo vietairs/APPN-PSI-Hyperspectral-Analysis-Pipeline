@@ -1,0 +1,24 @@
+[project]
+name = "hsi-cli"
+version = "0.1.0"
+description = "Hyperspectral Image Analysis CLI for PSI PlantScreen XY BIL format"
+requires-python = ">=3.10"
+dependencies = [
+    "spectral>=0.24",
+    "typer>=0.9",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.scripts]
+hsi = "hsi_cli.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
