@@ -6,3 +6,5 @@ typer>=0.9
 matplotlib>=3.8
 numpy>=1.26
 rich>=14.0
+# Transitive dependency of matplotlib; floor set to clear known advisories
+pillow>=13.0.0
